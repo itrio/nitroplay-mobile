@@ -9,6 +9,8 @@ sealed interface SettingsEvent {
 
     data object NavigateToAbout : SettingsEvent
 
+    data object OpenWatchRoom : SettingsEvent
+
     data class NavigateToSettings(val indexes: List<Int>) : SettingsEvent
 
     data class NavigateToSettingsFileEdit(val filePath: String) : SettingsEvent

@@ -161,12 +161,6 @@ private fun UsersScreenLayout(
                 )
             }
         }
-        IconButton(
-            onClick = { onAction(UsersAction.OnChangeServerClick) },
-            modifier = Modifier.align(Alignment.TopEnd).padding(end = 8.dp),
-        ) {
-            Icon(painter = painterResource(CoreR.drawable.ic_server), contentDescription = null)
-        }
         ExtendedFloatingActionButton(
             onClick = { onAction(UsersAction.OnAddClick) },
             icon = { Icon(painterResource(CoreR.drawable.ic_plus), contentDescription = null) },

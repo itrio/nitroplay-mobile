@@ -13,7 +13,7 @@
     <string name="settings_use_cache_title">Cache images</string>
     <string name="settings_use_cache_summary">Cache images on disk to speed up loading times. Will take effect after app restart.</string>
     <string name="settings_cache_size">Cache size</string>
-    <string name="settings_cache_size_message">App will use this amount of MB of your disk space to store images from Jellyfin server. Larger values might be beneficial on slower networks.</string>
+    <string name="settings_cache_size_message">App will use this amount of MB of your disk space to store images from NitroPlay. Larger values might be beneficial on slower networks.</string>
     <string name="settings_category_network">Network</string>
     <string name="settings_request_timeout">Request timeout</string>
     <string name="settings_connect_timeout">Connect timeout</string>
@@ -21,7 +21,7 @@
     <string name="settings_category_permissions">Permissions</string>
     <string name="permission_local_network">Local network access</string>
     <string name="permission_local_network_summary">Required to find and connect to servers on your local network</string>
-    <string name="permission_local_network_rationale">Findroid needs access to your local network to find and connect to your Jellyfin server. Remote servers are not affected.</string>
+    <string name="permission_local_network_rationale">NitroPlay needs access to your local network to connect to your server on local networks. Remote connections are not affected.</string>
     <string name="permission_status_granted">Granted</string>
     <string name="permission_status_denied">Denied</string>
     <string name="pref_player_mpv_hwdec">Hardware decoding</string>
@@ -98,6 +98,11 @@
     <string name="pref_player_media_segments_auto_skip_type">Segment type to auto skip</string>
     <string name="pref_player_media_segments_next_episode_threshold">Skip to next episode threshold</string>
     <string name="media_segments_auto_skip_pip">only in pip mode</string>
+    <string name="settings_category_watch_together">Watching together</string>
+    <string name="watch_room_ask_on_startup">Ask who is watching at startup</string>
+    <string name="watch_room_ask_on_startup_summary">Ask once when opening NitroPlay. When off, use the top bar icon or option below.</string>
+    <string name="watch_room_manage">Who is watching now</string>
+    <string name="watch_room_manage_summary">Choose friends watching with you on this device</string>
     <string name="media_segments_auto_skip_always">always</string>
     <string name="media_segments_type_unknown">Others</string>
     <string name="media_segments_type_commercial">Commercial</string>

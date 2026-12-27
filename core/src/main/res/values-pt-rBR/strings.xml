@@ -47,8 +47,8 @@
     <string name="sort_by_options_5">Data de Lançamento</string>
     <string name="track_selection">[%1$s] %2$s (%3$s)</string>
     <string name="sort_by_options_2">Classificação Etária</string>
-    <string name="app_description">Aplicação Jellyfin nativa de terceiros</string>
-    <string name="jellyfin_banner">Banner Jellyfin</string>
+    <string name="app_description">Aplicativo oficial NitroPlay para Android</string>
+    <string name="jellyfin_banner">Logo NitroPlay</string>
     <string name="episodes_label">Episódios</string>
     <string name="sort_by_options_0">Título</string>
     <string name="runtime_minutes">%1$d minutos</string>
@@ -70,7 +70,7 @@
     <string name="downloaded_indicator">Indicador de download</string>
     <string name="offline_mode_go_online">Ficar online</string>
     <string name="downloading_error">Erro no download</string>
-    <string name="no_server_connection">Sem conexão com o servidor Jellyfin, para assistir off-line habilite o Modo off-line</string>
+    <string name="no_server_connection">Sem conexão com a NitroPlay. Para assistir off-line habilite o Modo off-line</string>
     <string name="select_storage_location">Selecione o local de armazenamento</string>
     <string name="storage_unavailable">O local de armazenamento não está disponível</string>
     <string name="internal">Interno</string>
@@ -109,4 +109,6 @@
     <string name="download_downloading">Baixando…</string>
     <string name="download_failed">Falha ao baixar</string>
     <string name="discard">Descartar</string>
+    <string name="title_discover">Descobrir</string>
+    <string name="watch_room_title">Assistindo juntos</string>
 </resources>

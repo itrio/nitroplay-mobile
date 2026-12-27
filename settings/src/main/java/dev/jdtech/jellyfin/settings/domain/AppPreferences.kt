@@ -96,7 +96,10 @@ class AppPreferences @Inject constructor(val sharedPreferences: SharedPreference
 
     // Cache
     val imageCache = Preference("pref_image_cache", true)
-    val imageCacheSize = Preference("pref_image_cache_size", 20)
+    val imageCacheSize = Preference("pref_image_cache_size", 300)
+
+    // NitroPlay Social
+    val askWatchRoomOnStart = Preference("pref_nitroplay_ask_watch_room", true)
 
     // Sorting
     val sortBy = Preference("pref_sort_by", "SortName")

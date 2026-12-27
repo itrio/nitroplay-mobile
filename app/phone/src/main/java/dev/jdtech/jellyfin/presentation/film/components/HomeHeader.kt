@@ -45,6 +45,8 @@ fun HomeHeader(
     onSearchClick: () -> Unit,
     onUserClick: () -> Unit,
     modifier: Modifier = Modifier,
+    activeCompanionCount: Int = 0,
+    onWatchRoomClick: () -> Unit = {},
 ) {
     val isOfflineMode = LocalOfflineMode.current
 
@@ -53,7 +55,6 @@ fun HomeHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Surface(
-            onClick = onServerClick,
             modifier = Modifier.fillMaxHeight().weight(1f, fill = false),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -128,6 +129,42 @@ fun HomeHeader(
             }
 
             if (!isOfflineMode) {
+                Surface(
+                    onClick = onWatchRoomClick,
+                    modifier =
+                        if (activeCompanionCount > 0) Modifier.fillMaxHeight()
+                        else Modifier.fillMaxHeight().aspectRatio(1f),
+                    shape = CircleShape,
+                    color =
+                        if (activeCompanionCount > 0) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
+                    Row(
+                        modifier =
+                            if (activeCompanionCount > 0)
+                                Modifier.padding(horizontal = MaterialTheme.spacings.small)
+                            else Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            painter = painterResource(CoreR.drawable.ic_users),
+                            contentDescription = null,
+                            tint =
+                                if (activeCompanionCount > 0)
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurface,
+                        )
+                        if (activeCompanionCount > 0) {
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = "+$activeCompanionCount",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
+                    }
+                }
                 Surface(
                     onClick = onSearchClick,
                     modifier = Modifier.fillMaxHeight().aspectRatio(1f),

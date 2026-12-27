@@ -28,6 +28,7 @@ import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.jdtech.jellyfin.NitroPlayConfig
 import dev.jdtech.jellyfin.core.presentation.dummy.dummyHomeSection
 import dev.jdtech.jellyfin.core.presentation.dummy.dummyHomeSuggestions
 import dev.jdtech.jellyfin.core.presentation.dummy.dummyHomeView
@@ -37,6 +38,7 @@ import dev.jdtech.jellyfin.film.presentation.home.HomeState
 import dev.jdtech.jellyfin.film.presentation.home.HomeViewModel
 import dev.jdtech.jellyfin.models.FindroidCollection
 import dev.jdtech.jellyfin.models.FindroidItem
+import dev.jdtech.jellyfin.nitroplay.NitroPlayOverlayViewModel
 import dev.jdtech.jellyfin.presentation.components.ErrorDialog
 import dev.jdtech.jellyfin.presentation.film.components.HomeCarousel
 import dev.jdtech.jellyfin.presentation.film.components.HomeHeader
@@ -55,14 +57,19 @@ fun HomeScreen(
     onSettingsClick: () -> Unit,
     onManageServers: () -> Unit,
     onItemClick: (item: FindroidItem) -> Unit,
+    onWatchRoomClick: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
+    nitroPlayViewModel: NitroPlayOverlayViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val watchRoomState by nitroPlayViewModel.sessionManager.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(true) { viewModel.loadData() }
 
     HomeScreenLayout(
         state = state,
+        activeCompanionCount = watchRoomState.activeCompanionCount,
+        onWatchRoomClick = onWatchRoomClick,
         onAction = { action ->
             when (action) {
                 is HomeAction.OnItemClick -> onItemClick(action.item)
@@ -79,7 +86,12 @@ fun HomeScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreenLayout(state: HomeState, onAction: (HomeAction) -> Unit) {
+private fun HomeScreenLayout(
+    state: HomeState,
+    onAction: (HomeAction) -> Unit,
+    activeCompanionCount: Int = 0,
+    onWatchRoomClick: () -> Unit = {},
+) {
     val scope = rememberCoroutineScope()
     val safePadding = rememberSafePadding(handleStartInsets = false)
 
@@ -153,38 +165,18 @@ private fun HomeScreenLayout(state: HomeState, onAction: (HomeAction) -> Unit) {
     }
 
     HomeHeader(
-        serverName = state.server?.name ?: "",
+        serverName = NitroPlayConfig.APP_NAME,
         isLoading = state.isLoading,
         isError = state.error != null,
-        onServerClick = { showServerSelectionBottomSheet = true },
+        onServerClick = {},
         onErrorClick = { showErrorDialog = true },
         onRetryClick = { onAction(HomeAction.OnRetryClick) },
         onSearchClick = { onAction(HomeAction.OnSearchClick) },
         onUserClick = { onAction(HomeAction.OnSettingsClick) },
+        activeCompanionCount = activeCompanionCount,
+        onWatchRoomClick = onWatchRoomClick,
         modifier = Modifier.padding(start = paddingStart, top = paddingTop, end = paddingEnd),
     )
-
-    if (showServerSelectionBottomSheet) {
-        ServerSelectionBottomSheet(
-            currentServerId = state.server?.id ?: "",
-            onUpdate = {
-                onAction(HomeAction.OnRetryClick)
-                scope
-                    .launch { showServerSelectionSheetState.hide() }
-                    .invokeOnCompletion {
-                        if (!showServerSelectionSheetState.isVisible) {
-                            showServerSelectionBottomSheet = false
-                        }
-                    }
-            },
-            onManage = {
-                onAction(HomeAction.OnManageServers)
-                scope.launch { showServerSelectionSheetState.hide() }
-            },
-            onDismissRequest = { showServerSelectionBottomSheet = false },
-            sheetState = showServerSelectionSheetState,
-        )
-    }
 }
 
 @PreviewScreenSizes

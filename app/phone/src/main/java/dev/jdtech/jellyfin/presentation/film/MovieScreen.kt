@@ -45,6 +45,7 @@ import dev.jdtech.jellyfin.core.presentation.dummy.dummyVideoMetadata
 import dev.jdtech.jellyfin.film.presentation.movie.MovieAction
 import dev.jdtech.jellyfin.film.presentation.movie.MovieState
 import dev.jdtech.jellyfin.film.presentation.movie.MovieViewModel
+import dev.jdtech.jellyfin.nitroplay.NitroPlayItemSocialRow
 import dev.jdtech.jellyfin.presentation.film.components.ActorsRow
 import dev.jdtech.jellyfin.presentation.film.components.ExtraInfoText
 import dev.jdtech.jellyfin.presentation.film.components.InfoText
@@ -246,6 +247,13 @@ private fun MovieScreenLayout(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    if (!LocalOfflineMode.current) {
+                        Spacer(Modifier.height(MaterialTheme.spacings.small))
+                        NitroPlayItemSocialRow(
+                            itemId = movie.id,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                     Spacer(Modifier.height(MaterialTheme.spacings.small))
                     if (state.displayExtraInfo && state.videoMetadata != null) {
                         ExtraInfoText(videoMetadata = state.videoMetadata!!)

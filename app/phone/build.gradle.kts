@@ -1,4 +1,5 @@
 import com.android.build.api.variant.FilterConfiguration
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -20,7 +21,7 @@ android {
     buildToolsVersion = Versions.BUILD_TOOLS
 
     defaultConfig {
-        applicationId = "dev.jdtech.jellyfin"
+        applicationId = "com.nitroplay.mobile"
         minSdk = Versions.MIN_SDK
         targetSdk = Versions.TARGET_SDK
 
@@ -28,6 +29,38 @@ android {
         versionName = Versions.APP_NAME
 
         testInstrumentationRunner = "dev.jdtech.jellyfin.HiltTestRunner"
+    }
+
+    signingConfigs {
+        val localPropertiesFile = project.rootProject.file("local.properties")
+        if (localPropertiesFile.exists()) {
+            val props = Properties()
+            localPropertiesFile.inputStream().use { props.load(it) }
+            val storePath = props["release.store.file"]?.toString()
+            val alias = props["release.key.alias"]?.toString()
+            val storePass = props["release.store.password"]?.toString()
+            val keyPass = props["release.key.password"]?.toString()
+            if (
+                !storePath.isNullOrBlank() &&
+                    !alias.isNullOrBlank() &&
+                    !storePass.isNullOrBlank() &&
+                    !keyPass.isNullOrBlank()
+            ) {
+                val resolvedStore = file(storePath)
+                if (resolvedStore.exists()) {
+                    create("localRelease") {
+                        storeFile = resolvedStore
+                        storePassword = storePass
+                        keyAlias = alias
+                        keyPassword = keyPass
+                        enableV1Signing = true
+                        enableV2Signing = true
+                        enableV3Signing = true
+                        enableV4Signing = true
+                    }
+                }
+            }
+        }
     }
 
     buildTypes {
@@ -39,6 +72,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            signingConfigs.findByName("localRelease")?.let { signingConfig = it }
         }
         register("staging") {
             initWith(getByName("release"))
@@ -66,6 +100,7 @@ android {
 
             reset()
             include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            isUniversalApk = true
         }
     }
 
@@ -90,8 +125,9 @@ androidComponents {
                 output.filters
                     .firstOrNull { it.filterType == FilterConfiguration.FilterType.ABI }
                     ?.identifier
+            val abiSuffix = abi?.let { "-$it" } ?: "-universal"
             output.outputFileName.set(
-                "findroid-v${output.versionName.get()}-${variant.flavorName}-$abi.apk",
+                "NitroPlay-mobile-v${output.versionName.get()}$abiSuffix.apk",
             )
         }
     }
@@ -142,6 +178,7 @@ dependencies {
     compileOnly(libs.libmpv)
     implementation(libs.material)
     implementation(libs.media3.ffmpeg.decoder)
+    implementation(libs.okhttp)
     implementation(libs.timber)
 
     implementation(libs.kotlinx.coroutines.android)

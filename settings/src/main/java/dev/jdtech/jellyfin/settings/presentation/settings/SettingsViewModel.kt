@@ -660,14 +660,24 @@ class SettingsViewModel @Inject constructor(private val appPreferences: AppPrefe
                     ),
             ),
             PreferenceGroup(
+                nameStringResource = R.string.settings_category_watch_together,
                 preferences =
                     listOf(
+                        PreferenceSwitch(
+                            nameStringResource = R.string.watch_room_ask_on_startup,
+                            descriptionStringRes = R.string.watch_room_ask_on_startup_summary,
+                            iconDrawableId = R.drawable.ic_users,
+                            supportedDeviceTypes = listOf(DeviceType.PHONE),
+                            backendPreference = appPreferences.askWatchRoomOnStart,
+                        ),
                         PreferenceCategory(
-                            nameStringResource = R.string.settings_category_servers,
-                            iconDrawableId = R.drawable.ic_server,
+                            nameStringResource = R.string.watch_room_manage,
+                            descriptionStringRes = R.string.watch_room_manage_summary,
+                            iconDrawableId = R.drawable.ic_users,
+                            supportedDeviceTypes = listOf(DeviceType.PHONE),
                             onClick = {
                                 viewModelScope.launch {
-                                    eventsChannel.send(SettingsEvent.NavigateToServers)
+                                    eventsChannel.send(SettingsEvent.OpenWatchRoom)
                                 }
                             },
                         ),

@@ -48,6 +48,9 @@ import dev.jdtech.jellyfin.models.FindroidSeason
 import dev.jdtech.jellyfin.models.FindroidShow
 import dev.jdtech.jellyfin.navigation.navigateOrReuse
 import dev.jdtech.jellyfin.navigation.resumedAction
+import dev.jdtech.jellyfin.nitroplay.NitroPlayDiscoverScreen
+import dev.jdtech.jellyfin.nitroplay.NitroPlayOverlayHost
+import dev.jdtech.jellyfin.nitroplay.NitroPlayOverlayViewModel
 import dev.jdtech.jellyfin.presentation.film.CollectionScreen
 import dev.jdtech.jellyfin.presentation.film.DownloadsScreen
 import dev.jdtech.jellyfin.presentation.film.EpisodeScreen
@@ -75,7 +78,7 @@ import dev.jdtech.jellyfin.setup.presentation.permission.PermissionViewModel
 import java.util.UUID
 import kotlinx.coroutines.launch
 
-private val TOP_LEVEL_ROUTES = setOf(HomeRoute, MediaRoute, DownloadsRoute)
+private val TOP_LEVEL_ROUTES = setOf(HomeRoute, MediaRoute, DiscoverRoute, DownloadsRoute)
 private val GLOBAL_TRANSITION_SPEC = fadeIn(tween(300)) togetherWith fadeOut(tween(300))
 
 data class TabBarItem(
@@ -93,6 +96,13 @@ val mediaTab =
         title = CoreR.string.title_media,
         icon = CoreR.drawable.ic_library,
         route = MediaRoute,
+    )
+
+val discoverTab =
+    TabBarItem(
+        title = CoreR.string.title_discover,
+        icon = CoreR.drawable.ic_sparkles,
+        route = DiscoverRoute,
     )
 
 val downloadsTab =
@@ -113,7 +123,6 @@ fun NavigationRoot(
     val setupStartRoute: NavKey =
         when {
             hasServers && hasCurrentServer -> UsersRoute
-            hasServers -> ServersRoute
             else -> WelcomeRoute
         }
 
@@ -205,10 +214,11 @@ private fun MainNavigation(
     permissionApplicable: Boolean,
 ) {
     val scope = rememberCoroutineScope()
+    val nitroPlayOverlayViewModel: NitroPlayOverlayViewModel = hiltViewModel()
 
     val navigationItems =
         when (isOfflineMode) {
-            false -> listOf(homeTab, mediaTab, downloadsTab)
+            false -> listOf(homeTab, mediaTab, discoverTab, downloadsTab)
             true -> listOf(homeTab, downloadsTab)
         }
     val tabRoutes = navigationItems.map { it.route }
@@ -260,6 +270,9 @@ private fun MainNavigation(
                 scope.launch { searchBarState.animateToExpanded() }
                 navigator.navigate(MediaRoute)
             },
+            onOpenWatchRoom = {
+                nitroPlayOverlayViewModel.sessionManager.openWatchRoomManually()
+            },
             searchBarState = searchBarState,
             permissionViewModel = permissionViewModel,
             permissionApplicable = permissionApplicable,
@@ -300,6 +313,10 @@ private fun MainNavigation(
             predictivePopTransitionSpec = { _ -> GLOBAL_TRANSITION_SPEC },
         )
     }
+    NitroPlayOverlayHost(
+        isOfflineMode = isOfflineMode,
+        viewModel = nitroPlayOverlayViewModel,
+    )
 }
 
 @Composable
@@ -357,7 +374,7 @@ private fun EntryProviderScope<NavKey>.setupEntries(
         WelcomeScreen(
             onContinueClick =
                 dropUnlessResumed {
-                    navigate(if (permissionApplicable) PermissionRoute else ServersRoute)
+                    navigateOrReuse(UsersRoute)
                 },
         )
     }
@@ -418,6 +435,7 @@ private fun EntryProviderScope<NavKey>.setupEntries(
 private fun EntryProviderScope<NavKey>.mainEntries(
     navigator: Navigator,
     onSearchClick: () -> Unit,
+    onOpenWatchRoom: () -> Unit,
     searchBarState: SearchBarState,
     permissionViewModel: PermissionViewModel,
     permissionApplicable: Boolean,
@@ -448,7 +466,8 @@ private fun EntryProviderScope<NavKey>.mainEntries(
                 dropUnlessResumed {
                     navigator.navigate(SettingsRoute(indexes = listOf(CoreR.string.title_settings)))
                 },
-            onManageServers = dropUnlessResumed { navigator.navigate(ServersRoute) },
+            onManageServers = {},
+            onWatchRoomClick = onOpenWatchRoom,
             onItemClick = resumedAction { item -> navigateToItem(navigator, item) },
         )
     }
@@ -457,6 +476,18 @@ private fun EntryProviderScope<NavKey>.mainEntries(
             onItemClick = resumedAction { item -> navigateToItem(navigator, item) },
             onFavoritesClick = dropUnlessResumed { navigator.navigate(FavoritesRoute) },
             searchBarState = searchBarState,
+        )
+    }
+    entry<DiscoverRoute> {
+        NitroPlayDiscoverScreen(
+            onOpenMovie =
+                resumedAction { movieId ->
+                    navigator.navigate(MovieRoute(movieId = movieId.toString()))
+                },
+            onOpenShow =
+                resumedAction { showId ->
+                    navigator.navigate(ShowRoute(showId = showId.toString()))
+                },
         )
     }
     entry<DownloadsRoute> {
@@ -578,9 +609,10 @@ private fun EntryProviderScope<NavKey>.mainEntries(
                 resumedAction { filePath ->
                     navigator.navigate(SettingsFileEditRoute(filePath = filePath))
                 },
-            navigateToServers = dropUnlessResumed { navigator.navigate(ServersRoute) },
+            navigateToServers = {},
             navigateToUsers = dropUnlessResumed { navigator.navigate(UsersRoute) },
             navigateToAbout = dropUnlessResumed { navigator.navigate(AboutRoute) },
+            onOpenWatchRoom = onOpenWatchRoom,
             navigateBack = dropUnlessResumed { navigator.goBack() },
         )
     }

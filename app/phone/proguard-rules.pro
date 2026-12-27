@@ -23,6 +23,16 @@
 # Keep class names of all classes for easy debugging (and fix navigation route checking)
 -keepnames class dev.jdtech.jellyfin.** { *; }
 
+# Keep NitroPlay Social kotlinx.serialization DTOs and generated serializers under R8
+-keepattributes *Annotation*, InnerClasses
+-keep,includedescriptorclasses class dev.jdtech.jellyfin.nitroplay.**$$serializer { *; }
+-keepclassmembers class dev.jdtech.jellyfin.nitroplay.** {
+    *** Companion;
+}
+-keepclasseswithmembers class dev.jdtech.jellyfin.nitroplay.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
 # These classes are from okhttp and are not used in Android
 -dontwarn org.bouncycastle.jsse.BCSSLSocket
 -dontwarn org.bouncycastle.jsse.BCSSLParameters

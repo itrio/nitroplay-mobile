@@ -248,12 +248,6 @@ private fun LoginScreenLayout(
         ) {
             Icon(painter = painterResource(CoreR.drawable.ic_arrow_left), contentDescription = null)
         }
-        IconButton(
-            onClick = { onAction(LoginAction.OnChangeServerClick) },
-            modifier = Modifier.align(Alignment.TopEnd).padding(end = 8.dp),
-        ) {
-            Icon(painter = painterResource(CoreR.drawable.ic_server), contentDescription = null)
-        }
     }
 }
 
