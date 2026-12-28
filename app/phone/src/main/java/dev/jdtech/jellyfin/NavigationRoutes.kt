@@ -24,6 +24,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object DiscoverRoute : NavKey
 
+@Serializable data class DiscoverDetailRoute(val mediaType: String, val tmdbId: Int) : NavKey
+
 @Serializable data object DownloadsRoute : NavKey
 
 @Serializable

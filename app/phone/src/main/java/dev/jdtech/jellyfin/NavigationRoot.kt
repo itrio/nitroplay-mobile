@@ -49,6 +49,7 @@ import dev.jdtech.jellyfin.models.FindroidShow
 import dev.jdtech.jellyfin.navigation.navigateOrReuse
 import dev.jdtech.jellyfin.navigation.resumedAction
 import dev.jdtech.jellyfin.nitroplay.NitroPlayDiscoverScreen
+import dev.jdtech.jellyfin.nitroplay.NitroPlayMediaDetailScreen
 import dev.jdtech.jellyfin.nitroplay.NitroPlayOverlayHost
 import dev.jdtech.jellyfin.nitroplay.NitroPlayOverlayViewModel
 import dev.jdtech.jellyfin.presentation.film.CollectionScreen
@@ -487,6 +488,30 @@ private fun EntryProviderScope<NavKey>.mainEntries(
             onOpenShow =
                 resumedAction { showId ->
                     navigator.navigate(ShowRoute(showId = showId.toString()))
+                },
+            onOpenDiscoverDetail =
+                resumedAction { route ->
+                    navigator.navigate(route)
+                },
+        )
+    }
+    entry<DiscoverDetailRoute> { key ->
+        NitroPlayMediaDetailScreen(
+            mediaType = key.mediaType,
+            tmdbId = key.tmdbId,
+            navigateBack = dropUnlessResumed { navigator.goBack() },
+            navigateHome = dropUnlessResumed { navigator.navigateHome() },
+            onOpenMovie =
+                resumedAction { movieId ->
+                    navigator.navigate(MovieRoute(movieId = movieId.toString()))
+                },
+            onOpenShow =
+                resumedAction { showId ->
+                    navigator.navigate(ShowRoute(showId = showId.toString()))
+                },
+            onOpenDiscoverDetail =
+                resumedAction { route ->
+                    navigator.navigate(route)
                 },
         )
     }

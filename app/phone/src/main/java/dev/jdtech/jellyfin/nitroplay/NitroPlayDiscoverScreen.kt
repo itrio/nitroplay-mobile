@@ -24,12 +24,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
@@ -39,9 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +58,7 @@ import androidx.lifecycle.viewModelScope
 import coil3.compose.AsyncImage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.jdtech.jellyfin.DiscoverDetailRoute
 import dev.jdtech.jellyfin.core.R as CoreR
 import dev.jdtech.jellyfin.presentation.theme.spacings
 import java.util.UUID
@@ -258,12 +254,11 @@ constructor(
 fun NitroPlayDiscoverScreen(
     onOpenMovie: (UUID) -> Unit,
     onOpenShow: (UUID) -> Unit,
+    onOpenDiscoverDetail: (DiscoverDetailRoute) -> Unit,
     viewModel: NitroPlayDiscoverViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-    var selectedMedia by remember { mutableStateOf<NpMediaSummary?>(null) }
-    var rateMediaTarget by remember { mutableStateOf<NpMediaSummary?>(null) }
     var rateSessionTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     val tabTitles = remember { listOf("Descobrir", "Pedidos", "Buscar", "Atividade", "Diário") }
@@ -275,6 +270,10 @@ fun NitroPlayDiscoverScreen(
         } catch (ex: Exception) {
             Timber.w(ex, "Invalid Jellyfin item UUID: %s", rawId)
         }
+    }
+
+    val openDetail: (NpMediaSummary) -> Unit = { media ->
+        onOpenDiscoverDetail(DiscoverDetailRoute(media.mediaType, media.tmdbId))
     }
 
     Scaffold(
@@ -318,7 +317,7 @@ fun NitroPlayDiscoverScreen(
                     DiscoverShelvesTab(
                         discover = state.discover,
                         resolveUrl = viewModel.client::resolveImageUrl,
-                        onClickMedia = { selectedMedia = it },
+                        onClickMedia = openDetail,
                     )
                 }
                 selectedTab == 1 -> {
@@ -339,7 +338,7 @@ fun NitroPlayDiscoverScreen(
                         searching = state.searching,
                         resolveUrl = viewModel.client::resolveImageUrl,
                         onSearch = viewModel::runSearch,
-                        onClickMedia = { selectedMedia = it },
+                        onClickMedia = openDetail,
                     )
                 }
                 selectedTab == 3 -> {
@@ -361,145 +360,6 @@ fun NitroPlayDiscoverScreen(
         }
     }
 
-    selectedMedia?.let { media ->
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ModalBottomSheet(onDismissRequest = { selectedMedia = null }, sheetState = sheetState) {
-            Column(
-                modifier =
-                    Modifier.fillMaxWidth()
-                        .padding(horizontal = MaterialTheme.spacings.default)
-                        .padding(bottom = MaterialTheme.spacings.large),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacings.small),
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacings.medium)) {
-                    AsyncImage(
-                        model = viewModel.client.resolveImageUrl(media.posterUrl),
-                        contentDescription = media.title,
-                        contentScale = ContentScale.Crop,
-                        modifier =
-                            Modifier.width(84.dp)
-                                .aspectRatio(2f / 3f)
-                                .clip(MaterialTheme.shapes.small),
-                    )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(text = media.title, style = MaterialTheme.typography.titleLarge)
-                        val meta = buildString {
-                            media.releaseYear?.let { append(it) }
-                            media.friendsAverageRating?.let {
-                                if (isNotEmpty()) append(" · ")
-                                append("Amigos: $it/5")
-                            }
-                        }
-                        if (meta.isNotBlank()) {
-                            Text(
-                                text = meta,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        media.overview?.takeIf { it.isNotBlank() }?.let { ov ->
-                            Text(
-                                text = ov,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 4,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(4.dp))
-
-                if (media.isAvailableInLibrary && !media.jellyfinItemId.isNullOrBlank()) {
-                    Button(
-                        onClick = {
-                            selectedMedia = null
-                            openLibraryItem(media.jellyfinItemId, media.mediaType)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Icon(
-                            painter = painterResource(CoreR.drawable.ic_play),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text("Assistir agora")
-                    }
-                } else {
-                    val reqLabel =
-                        when {
-                            media.activeRequest == null -> "Pedir na NitroPlay"
-                            media.activeRequest.hasMyVote ->
-                                "Remover voto (${media.activeRequest.voteCount})"
-                            else -> "Votar no pedido +1 (${media.activeRequest.voteCount})"
-                        }
-                    Button(
-                        onClick = {
-                            selectedMedia = null
-                            viewModel.requestOrVote(media)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(reqLabel)
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacings.small),
-                ) {
-                    FilledTonalButton(
-                        onClick = {
-                            selectedMedia = null
-                            rateMediaTarget = media
-                        },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(
-                            painter = painterResource(CoreR.drawable.ic_star),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text("Avaliar")
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            selectedMedia = null
-                            viewModel.toggleWatchlist(media)
-                        },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(
-                            painter = painterResource(CoreR.drawable.ic_heart),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text("Quero Ver")
-                    }
-                }
-            }
-        }
-    }
-
-    rateMediaTarget?.let { media ->
-        NitroPlayQuickRatingDialog(
-            title = media.title,
-            subtitle = "Avaliar no Diário NitroPlay",
-            onDismiss = { rateMediaTarget = null },
-            onConfirm = { rating ->
-                rateMediaTarget = null
-                viewModel.rateMedia(media, rating)
-            },
-        )
-    }
-
     rateSessionTarget?.let { (sessionId, title) ->
         NitroPlayQuickRatingDialog(
             title = title,
@@ -514,7 +374,7 @@ fun NitroPlayDiscoverScreen(
 }
 
 @Composable
-private fun DiscoverPosterCard(
+internal fun DiscoverPosterCard(
     media: NpMediaSummary,
     resolveUrl: (String?) -> String?,
     onClick: () -> Unit,
@@ -577,6 +437,8 @@ private fun DiscoverShelvesTab(
                     "Em alta na semana" to discover.trending,
                     "Filmes populares" to discover.popularMovies,
                     "Séries populares" to discover.popularSeries,
+                    "Filmes mais bem avaliados" to discover.topRatedMovies,
+                    "Séries mais bem avaliadas" to discover.topRatedSeries,
                     "Próximos lançamentos" to discover.upcomingMovies,
                 )
                 .filter { it.second.isNotEmpty() }
