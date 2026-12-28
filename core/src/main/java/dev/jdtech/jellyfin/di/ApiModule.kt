@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import dev.jdtech.jellyfin.NitroPlayConfig
 import dev.jdtech.jellyfin.api.JellyfinApi
 import dev.jdtech.jellyfin.database.ServerDatabaseDao
 import dev.jdtech.jellyfin.settings.domain.AppPreferences
@@ -39,10 +40,14 @@ object ApiModule {
             val serverWithAddressAndUser =
                 database.getServerWithAddressAndUser(serverId) ?: return@runBlocking jellyfinApi
             val serverAddress = serverWithAddressAndUser.address ?: return@runBlocking jellyfinApi
+            val migratedUrl = NitroPlayConfig.migrateServerUrl(serverAddress.address)
+            if (migratedUrl != serverAddress.address) {
+                database.insertServerAddress(serverAddress.copy(address = migratedUrl))
+            }
             val user = serverWithAddressAndUser.user
 
             jellyfinApi.apply {
-                api.update(baseUrl = serverAddress.address, accessToken = user?.accessToken)
+                api.update(baseUrl = migratedUrl, accessToken = user?.accessToken)
                 userId = user?.id
             }
         }

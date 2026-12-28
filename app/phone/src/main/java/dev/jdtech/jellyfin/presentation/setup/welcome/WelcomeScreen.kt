@@ -36,7 +36,7 @@ import dev.jdtech.jellyfin.setup.presentation.addserver.AddServerViewModel
 import dev.jdtech.jellyfin.utils.ObserveAsEvents
 
 /**
- * Automatically connects to the static NitroPlay server (https://nitroplay.c-lot.co)
+ * Automatically connects to the static NitroPlay server (https://play.itrio.com.br)
  * without exposing a server-picker or manual URL field.
  */
 @Composable
